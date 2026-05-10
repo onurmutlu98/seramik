@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Seramik Kesim Stok - Ortak Veritabanı</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+      min-height: 100vh;
+      padding: 32px 24px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .header-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-bottom: 32px;
+      background: white;
+      padding: 20px 32px;
+      border-radius: 32px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    }
+
+    .logo-area {
+      flex: 1;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2rem;
+      background: linear-gradient(135deg, #4e3b2c 0%, #c47a44 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1 i {
+      -webkit-text-fill-color: #c47a44;
+      font-size: 2rem;
+    }
+
+    .site-links-left, .site-links-right {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .site-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 24px;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      color: #4e3b2c;
+      text-decoration: none;
+      border-radius: 60px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .site-btn i {
+      color: #c47a44;
+    }
+
+    .site-btn:hover {
+      background: linear-gradient(135deg, #c47a44 0%, #a05a2c 100%);
+      color: white;
+    }
+
+    .site-btn:hover i {
+      color: white;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+      background: white;
+      padding: 16px 24px;
+      border-radius: 60px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: #f1f3f5;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: #495057;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .filter-btn.active {
+      background: linear-gradient(135deg, #c47a44 0%, #a05a2c 100%);
+      color: white;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 250px;
+      position: relative;
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #adb5bd;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 20px 12px 48px;
+      border-radius: 60px;
+      border: 2px solid #e9ecef;
+      font-size: 1rem;
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: #c47a44;
+    }
+
+    .edit-mode-btn {
+      background: linear-gradient(135deg, #c47a44 0%, #a05a2c 100%);
+      color: white;
+      border: none;
+      padding: 12px 32px;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .edit-mode-btn.active {
+      background: linear-gradient(135deg, #28a745 0%, #1f4520 100%);
+    }
+
+    .save-all-btn {
+      background: linear-gradient(135deg, #28a745 0%, #1f4520 100%);
+      color: white;
+      border: none;
+      padding: 12px 32px;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .save-all-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .add-btn {
+      background: linear-gradient(135deg, #2c5f2d 0%, #1f4520 100%);
+      color: white;
+      border: none;
+      padding: 12px 32px;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .add-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 28px;
+      margin-top: 10px;
+    }
+
+    .ceramic-card {
+      background: white;
+      border-radius: 24px;
+      overflow: hidden;
+      transition: all 0.4s ease;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      position: relative;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 0.5s ease forwards;
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .ceramic-card.edit-mode {
+      border: 2px solid #28a745;
+      box-shadow: 0 10px 30px rgba(40,167,69,0.2);
+    }
+
+    .card-img-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #f8f9fa;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .view-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 1.2rem;
+      font-weight: 600;
+      z-index: 10;
+    }
+
+    .view-btn i {
+      font-size: 3rem;
+      margin-bottom: 8px;
+    }
+
+    .view-btn:hover {
+      background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+      transform: scale(1.02);
+    }
+
+    .image-wrapper {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .image-wrapper.active {
+      display: block;
+    }
+
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hide-btn {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(0,0,0,0.6);
+      color: white;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      transition: all 0.2s ease;
+    }
+
+    .hide-btn:hover {
+      background: rgba(0,0,0,0.8);
+      transform: scale(1.1);
+    }
+
+    .gallery-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0,0,0,0.6);
+      color: white;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      z-index: 20;
+    }
+
+    .gallery-nav:hover {
+      background: rgba(0,0,0,0.8);
+      transform: translateY(-50%) scale(1.05);
+    }
+
+    .gallery-nav.prev {
+      left: 12px;
+    }
+
+    .gallery-nav.next {
+      right: 12px;
+    }
+
+    .image-counter {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: rgba(0,0,0,0.6);
+      color: white;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      z-index: 20;
+    }
+
+    .size-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: linear-gradient(135deg, #c47a44 0%, #a05a2c 100%);
+      color: white;
+      padding: 6px 14px;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      z-index: 21;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      backdrop-filter: blur(4px);
+      letter-spacing: 0.5px;
+    }
+
+    .size-badge i {
+      font-size: 0.7rem;
+      margin-right: 4px;
+    }
+
+    .card-info {
+      padding: 20px;
+      text-align: center;
+    }
+
+    .card-name {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #2c3e2b;
+      margin-bottom: 8px;
+      cursor: default;
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 40px;
+      transition: all 0.2s ease;
+    }
+
+    .ceramic-card.edit-mode .card-name {
+      cursor: pointer;
+      background: #f8f9fa;
+    }
+
+    .ceramic-card.edit-mode .card-name:hover {
+      background: #e9ecef;
+      transform: scale(1.02);
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      margin: 16px 0;
+    }
+
+    .qty-btn {
+      background: #f8f9fa;
+      border: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 60px;
+      font-size: 1.4rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .ceramic-card.edit-mode .qty-btn {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .qty-btn.minus {
+      background: #fff5f0;
+      color: #c47a44;
+    }
+
+    .qty-btn.plus {
+      background: #e8f5e9;
+      color: #2c5f2d;
+    }
+
+    .qty-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .quantity-number {
+      font-size: 1.8rem;
+      font-weight: 800;
+      min-width: 60px;
+      text-align: center;
+      color: #2c5f2d;
+    }
+
+    .delete-icon {
+      margin-top: 12px;
+      background: #f8f9fa;
+      border-radius: 40px;
+      padding: 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-align: center;
+      color: #dc3545;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .ceramic-card.edit-mode .delete-icon {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .delete-icon:hover {
+      background: #dc3545;
+      color: white;
+    }
+
+    .edit-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: #28a745;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      display: none;
+      z-index: 21;
+    }
+
+    .ceramic-card.edit-mode .edit-badge {
+      display: block;
+    }
+
+    .password-modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      z-index: 1001;
+    }
+
+    .password-modal-content {
+      background: white;
+      max-width: 400px;
+      width: 90%;
+      border-radius: 48px;
+      padding: 32px;
+      animation: modalSlideIn 0.3s ease;
+      text-align: center;
+    }
+
+    .password-modal-content h3 {
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      color: #2c3e2b;
+    }
+
+    .password-modal-content input {
+      width: 100%;
+      padding: 14px 18px;
+      margin: 10px 0;
+      border-radius: 60px;
+      border: 2px solid #e9ecef;
+      font-size: 1rem;
+      text-align: center;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      max-width: 650px;
+      width: 90%;
+      border-radius: 48px;
+      padding: 32px;
+      animation: modalSlideIn 0.3s ease;
+    }
+
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-content h3 {
+      font-size: 1.8rem;
+      margin-bottom: 24px;
+      color: #2c3e2b;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-content input, .modal-content select {
+      width: 100%;
+      padding: 14px 18px;
+      margin: 10px 0;
+      border-radius: 60px;
+      border: 2px solid #e9ecef;
+      font-size: 1rem;
+    }
+
+    .images-preview-area {
+      margin: 15px 0;
+      border: 2px dashed #e9ecef;
+      border-radius: 24px;
+      padding: 16px;
+      background: #fafbfc;
+    }
+
+    .images-preview-area label {
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: block;
+      color: #4e3b2c;
+    }
+
+    .multi-image-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .preview-item {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #e9ecef;
+    }
+
+    .preview-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .preview-item .remove-img {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .compress-indicator {
+      font-size: 0.7rem;
+      color: #28a745;
+      margin-top: 8px;
+      text-align: center;
+      display: none;
+    }
+
+    .compress-indicator.show {
+      display: block;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #c47a44 0%, #a05a2c 100%);
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 60px;
+      font-weight: 700;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: #e9ecef;
+      color: #495057;
+      border: none;
+      padding: 14px;
+      border-radius: 60px;
+      font-weight: 600;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .empty-message {
+      grid-column: 1/-1;
+      text-align: center;
+      padding: 80px;
+      background: white;
+      border-radius: 48px;
+      color: #adb5bd;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 60px;
+      font-size: 1.2rem;
+      color: #c47a44;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 60px;
+      padding: 24px;
+      color: #868e96;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 16px;
+      }
+      .header-stats {
+        flex-direction: column;
+        text-align: center;
+      }
+      .toolbar {
+        flex-direction: column;
+      }
+      .filter-group {
+        justify-content: center;
+      }
+      .filter-btn {
+        padding: 8px 14px;
+        font-size: 0.8rem;
+      }
+      .add-btn, .edit-mode-btn, .save-all-btn {
+        width: 100%;
+        justify-content: center;
+      }
+      .size-badge {
+        top: 8px;
+        right: 8px;
+        padding: 4px 10px;
+        font-size: 0.65rem;
+      }
+      .gallery-nav {
+        width: 30px;
+        height: 30px;
+      }
+      .card-name {
+        font-size: 1rem;
+      }
+      .view-btn i {
+        font-size: 2rem;
+      }
+      .view-btn {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header-stats">
+    <div class="site-links-left">
+      <a href="https://www.dekozen.com.tr/" target="_blank" class="site-btn">
+        <i class="fas fa-store"></i> Dekozen
+      </a>
+      <a href="siparisler.html" class="site-btn">
+        <i class="fas fa-clipboard-list"></i> Siparişler
+      </a>
+    </div>
+    <div class="logo-area">
+      <h1><i class="fas fa-palette"></i> Seramik-Stok</h1>
+    </div>
+    <div class="site-links-right">
+      <a href="https://jetformsujeti.com.tr/" target="_blank" class="site-btn">
+        <i class="fas fa-palette"></i> Jetform Sujeti
+      </a>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="filter-group">
+      <button class="filter-btn active" data-size="all"><i class="fas fa-border-all"></i> Tümü</button>
+      <button class="filter-btn" data-size="60x120"><i class="fas fa-square"></i> 60x120</button>
+      <button class="filter-btn" data-size="80x160"><i class="fas fa-square"></i> 80x160</button>
+      <button class="filter-btn" data-size="120x240"><i class="fas fa-square"></i> 120x240</button>
+      <button class="filter-btn" data-size="120x280"><i class="fas fa-square"></i> 120x280</button>
+    </div>
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="Seramik ara...">
+    </div>
+    <button class="add-btn" id="openModalBtn">
+      <i class="fas fa-plus-circle"></i> Yeni Seramik Ekle
+    </button>
+  </div>
+
+  <div style="display: flex; gap: 12px; margin-bottom: 24px; justify-content: flex-end;">
+    <button class="edit-mode-btn" id="editModeBtn">
+      <i class="fas fa-edit"></i> Düzenleme Modunu Aç
+    </button>
+    <button class="save-all-btn" id="saveAllBtn" style="display: none;">
+      <i class="fas fa-save"></i> Tüm Değişiklikleri Kaydet
+    </button>
+  </div>
+
+  <div id="galleryContainer" class="gallery">
+    <div class="loading"><i class="fas fa-spinner fa-pulse"></i> Veritabanına bağlanıyor...</div>
+  </div>
+  <footer>
+    <i class="fas fa-globe"></i> Tüm cihazlarda senkronize |
+    <i class="fas fa-edit"></i> Düzenleme modunda isme tıkla değiştir |
+    <i class="fas fa-images"></i> Birden fazla fotoğraf ekleyebilirsiniz |
+    <i class="fas fa-lock"></i> Şifre korumalı |
+    <i class="fas fa-eye"></i> Resmi görmek için butona tıklayın |
+    <i class="fas fa-compress"></i> Resimler otomatik sıkıştırılır (max 1000px)
+  </footer>
+</div>
+
+<!-- ŞİFRE MODALI -->
+<div id="passwordModal" class="password-modal">
+  <div class="password-modal-content">
+    <h3><i class="fas fa-lock" style="color: #c47a44;"></i> Yetki Kontrolü</h3>
+    <p id="passwordMessage" style="margin-bottom: 15px; color: #666;">Bu işlem için şifre gerekli</p>
+    <input type="password" id="passwordInput" placeholder="Şifreyi girin" autocomplete="off">
+    <div class="button-group">
+      <button class="btn-primary" id="verifyPasswordBtn"><i class="fas fa-check"></i> Doğrula</button>
+      <button class="btn-secondary" id="closePasswordModalBtn"><i class="fas fa-times"></i> İptal</button>
+    </div>
+  </div>
+</div>
+
+<!-- EKLEME MODALI -->
+<div id="ceramicModal" class="modal">
+  <div class="modal-content">
+    <h3><i class="fas fa-plus-circle" style="color: #c47a44;"></i> Yeni Seramik Ekle</h3>
+    <input type="text" id="ceramicName" placeholder="Seramik adı (ör: Pulpis Prime)">
+
+    <select id="ceramicFinish">
+      <option value="Mat">Mat</option>
+      <option value="Yarı Mat">Yarı Mat</option>
+      <option value="Parlak">Parlak</option>
+      <option value="">Bilinmiyor</option>
+    </select>
+
+    <select id="ceramicSize">
+      <option value="60x120">60x120 cm</option>
+      <option value="80x160">80x160 cm</option>
+      <option value="120x240">120x240 cm</option>
+      <option value="120x280">120x280 cm</option>
+    </select>
+    <input type="number" id="ceramicQuantity" placeholder="Adet" value="1" min="1">
+
+    <div class="images-preview-area">
+      <label><i class="fas fa-images"></i> Seramik Fotoğrafları (Birden fazla seçebilirsiniz):</label>
+      <div style="display: flex; gap:12px;">
+        <button id="uploadFileBtn" style="flex:1; background:#c47a44; color:white; border:none; padding:12px; border-radius:60px; cursor:pointer; font-weight:600;">
+          <i class="fas fa-upload"></i> Fotoğraf Seç (Çoklu)
+        </button>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" multiple style="display:none;">
+      <div id="multiImagePreview" class="multi-image-preview"></div>
+      <div id="compressIndicator" class="compress-indicator">
+        <i class="fas fa-compress-alt"></i> Resimler yüklenmeden önce otomatik sıkıştırılacak
+      </div>
+      <small style="color: #666; display: block; margin-top: 8px;"><i class="fas fa-info-circle"></i> Resimler otomatik olarak 1000px genişliğe sıkıştırılır (JPG formatında)</small>
+    </div>
+
+    <div class="button-group">
+      <button class="btn-primary" id="saveCeramicBtn"><i class="fas fa-save"></i> Kaydet</button>
+      <button class="btn-secondary" id="closeModalBtn"><i class="fas fa-times"></i> İptal</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const ADMIN_PASSWORD = "seramik2025";
+
+  const SUPABASE_URL = "https://qkaczrkrjoifjzaqymry.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFrYWN6cmtyam9pZmp6YXF5bXJ5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxODk3OTQsImV4cCI6MjA5MTc2NTc5NH0.gD2R2necxANM6qBTL-5sWe26Fa31S_CJevKS8uFieOw";
+
+  let supabaseClient;
+  if (!window.supabaseClient) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    window.supabaseClient = supabaseClient;
+  } else {
+    supabaseClient = window.supabaseClient;
+  }
+
+  const TABLE_NAME = "ceramics_multiphoto";
+
+  let ceramics = [];
+  let currentFilter = "all";
+  let currentSearchTerm = "";
+  let currentImageFiles = [];
+  let editModeActive = false;
+  let pendingAction = null;
+  let pendingChanges = [];
+
+  const galleryContainer = document.getElementById("galleryContainer");
+  const modal = document.getElementById("ceramicModal");
+  const passwordModal = document.getElementById("passwordModal");
+  const passwordMessage = document.getElementById("passwordMessage");
+  const openModalBtn = document.getElementById("openModalBtn");
+  const closeModalBtn = document.getElementById("closeModalBtn");
+  const closePasswordModalBtn = document.getElementById("closePasswordModalBtn");
+  const verifyPasswordBtn = document.getElementById("verifyPasswordBtn");
+  const passwordInput = document.getElementById("passwordInput");
+  const saveBtn = document.getElementById("saveCeramicBtn");
+  const editModeBtn = document.getElementById("editModeBtn");
+  const saveAllBtn = document.getElementById("saveAllBtn");
+  const ceramicNameInput = document.getElementById("ceramicName");
+  const ceramicFinishSelect = document.getElementById("ceramicFinish");
+  const ceramicSizeSelect = document.getElementById("ceramicSize");
+  const ceramicQuantityInput = document.getElementById("ceramicQuantity");
+  const uploadFileBtn = document.getElementById("uploadFileBtn");
+  const fileInput = document.getElementById("fileInput");
+  const multiImagePreview = document.getElementById("multiImagePreview");
+  const compressIndicator = document.getElementById("compressIndicator");
+  const searchInput = document.getElementById("searchInput");
+
+  // Yüklenen görselleri cache'le
+  const loadedImages = new Map();
+
+  // ==================== RESİM SIKIŞTIRMA FONKSİYONLARI ====================
+
+  // Resmi sıkıştırma fonksiyonu (maxWidth ve kalite parametreleri ile)
+  async function compressImage(file, maxWidth = 1000, quality = 0.8) {
+    return new Promise((resolve, reject) => {
+      // Sadece resim dosyalarını işle
+      if (!file.type.startsWith('image/')) {
+        resolve(file);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          // Orijinal boyutları al
+          let width = img.width;
+          let height = img.height;
+
+          // Sadece genişlik maxWidth'ten büyükse küçült
+          let newWidth = width;
+          let newHeight = height;
+
+          if (width > maxWidth) {
+            newWidth = maxWidth;
+            newHeight = (height * maxWidth) / width;
+          }
+
+          // Eğer resim zaten küçükse ve kalitesi düşükse sıkıştırma yapma
+          if (width <= maxWidth && file.size < 500 * 1024) {
+            resolve(file);
+            return;
+          }
+
+          // Canvas oluştur ve resmi yeniden boyutlandır
+          const canvas = document.createElement('canvas');
+          canvas.width = newWidth;
+          canvas.height = newHeight;
+
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, newWidth, newHeight);
+
+          // JPEG formatında sıkıştır (en iyi sıkıştırma için)
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              reject(new Error('Resim sıkıştırılamadı'));
+              return;
+            }
+
+            // Sıkıştırılmış dosyayı File nesnesine dönüştür
+            const compressedFile = new File([blob], file.name.replace(/\.[^/.]+$/, '.jpg'), {
+              type: 'image/jpeg',
+              lastModified: Date.now()
+            });
+
+            console.log(`Sıkıştırma: ${(file.size / 1024).toFixed(1)}KB → ${(compressedFile.size / 1024).toFixed(1)}KB (${Math.round((1 - compressedFile.size/file.size)*100)}% tasarruf)`);
+
+            resolve(compressedFile);
+          }, 'image/jpeg', quality);
+        };
+        img.onerror = () => reject(new Error('Resim yüklenemedi'));
+        img.src = e.target.result;
+      };
+      reader.onerror = () => reject(new Error('Dosya okunamadı'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Birden fazla resmi sıkıştır
+  async function compressMultipleImages(files, maxWidth = 1000, quality = 0.8) {
+    const compressedFiles = [];
+    const indicator = compressIndicator;
+    indicator.classList.add('show');
+    indicator.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Resimler sıkıştırılıyor...';
+
+    for (let i = 0; i < files.length; i++) {
+      try {
+        const compressed = await compressImage(files[i], maxWidth, quality);
+        compressedFiles.push(compressed);
+        indicator.innerHTML = `<i class="fas fa-compress-alt"></i> Sıkıştırılıyor: ${i+1}/${files.length}`;
+      } catch (error) {
+        console.error('Sıkıştırma hatası:', error);
+        // Hata durumunda orijinal dosyayı kullan
+        compressedFiles.push(files[i]);
+      }
+    }
+
+    indicator.innerHTML = '<i class="fas fa-check-circle"></i> Tüm resimler sıkıştırıldı!';
+    setTimeout(() => {
+      indicator.classList.remove('show');
+    }, 2000);
+
+    return compressedFiles;
+  }
+
+  // ==================== MEVCUT FONKSİYONLAR ====================
+
+  function getDisplayName(name, finish) {
+    const upperName = name.toUpperCase().trim();
+    if (finish && finish !== "") {
+      return `${upperName} ${finish.toUpperCase()}`;
+    }
+    return upperName;
+  }
+
+  function getDbName(name) {
+    return name.toUpperCase().trim();
+  }
+
+  function verifyPasswordAndExecute() {
+    const enteredPassword = passwordInput.value;
+    if (enteredPassword === ADMIN_PASSWORD) {
+      passwordModal.style.display = "none";
+      passwordInput.value = "";
+
+      if (pendingAction === "add") {
+        openCeramicModalDirect();
+      } else if (pendingAction === "edit") {
+        enableEditModeDirect();
+      }
+      pendingAction = null;
+    } else {
+      passwordMessage.innerHTML = '<i class="fas fa-times-circle"></i> Hatalı şifre! Tekrar deneyin.';
+      passwordMessage.style.color = "#dc3545";
+      passwordInput.value = "";
+      passwordInput.focus();
+      setTimeout(() => {
+        passwordMessage.innerHTML = 'Bu işlem için şifre gerekli';
+        passwordMessage.style.color = "#666";
+      }, 2000);
+    }
+  }
+
+  function showPasswordModal(action) {
+    pendingAction = action;
+    passwordModal.style.display = "flex";
+    passwordInput.focus();
+  }
+
+  function openCeramicModalDirect() {
+    ceramicNameInput.value = "";
+    ceramicFinishSelect.value = "";
+    ceramicSizeSelect.value = "60x120";
+    ceramicQuantityInput.value = "1";
+    currentImageFiles = [];
+    updateImagePreview();
+    modal.style.display = "flex";
+  }
+
+  function updateImagePreview() {
+    multiImagePreview.innerHTML = "";
+    currentImageFiles.forEach((file, index) => {
+      const previewDiv = document.createElement("div");
+      previewDiv.className = "preview-item";
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(file);
+      const removeBtn = document.createElement("button");
+      removeBtn.className = "remove-img";
+      removeBtn.innerHTML = "✕";
+      removeBtn.onclick = () => {
+        currentImageFiles.splice(index, 1);
+        updateImagePreview();
+      };
+      previewDiv.appendChild(img);
+      previewDiv.appendChild(removeBtn);
+      multiImagePreview.appendChild(previewDiv);
+    });
+  }
+
+  function enableEditModeDirect() {
+    editModeActive = true;
+    editModeBtn.innerHTML = '<i class="fas fa-check-circle"></i> Düzenleme Modu Aktif';
+    editModeBtn.classList.add('active');
+    saveAllBtn.style.display = 'flex';
+    document.querySelectorAll('.ceramic-card').forEach(card => {
+      card.classList.add('edit-mode');
+    });
+  }
+
+  function enableEditMode() {
+    showPasswordModal("edit");
+  }
+
+  function disableEditMode() {
+    editModeActive = false;
+    editModeBtn.innerHTML = '<i class="fas fa-edit"></i> Düzenleme Modunu Aç';
+    editModeBtn.classList.remove('active');
+    saveAllBtn.style.display = 'none';
+    document.querySelectorAll('.ceramic-card').forEach(card => {
+      card.classList.remove('edit-mode');
+    });
+    pendingChanges = [];
+  }
+
+  async function saveAllChanges() {
+    if (pendingChanges.length === 0) {
+      alert("Kaydedilecek değişiklik yok.");
+      return;
+    }
+
+    saveAllBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Kaydediliyor...';
+    saveAllBtn.disabled = true;
+
+    try {
+      for (const change of pendingChanges) {
+        if (change.newQuantity !== undefined) {
+          await updateQuantityDirect(change.id, change.newQuantity);
+        }
+        if (change.newDbName !== undefined) {
+          await updateNameDirect(change.id, change.newDbName, change.newFinish);
+        }
+      }
+      alert(`✅ ${pendingChanges.length} değişiklik başarıyla kaydedildi!`);
+      pendingChanges = [];
+      await loadCeramics();
+      disableEditMode();
+    } catch (error) {
+      alert("Kaydetme hatası: " + error.message);
+    } finally {
+      saveAllBtn.innerHTML = '<i class="fas fa-save"></i> Tüm Değişiklikleri Kaydet';
+      saveAllBtn.disabled = false;
+    }
+  }
+
+  function queueQuantityChange(id, newQuantity) {
+    const existingIndex = pendingChanges.findIndex(c => c.id === id);
+    if (existingIndex !== -1) {
+      pendingChanges[existingIndex].newQuantity = newQuantity;
+    } else {
+      pendingChanges.push({ id, newQuantity });
+    }
+
+    const card = document.querySelector(`.ceramic-card[data-card-id="${id}"]`);
+    if (card) {
+      const qtySpan = card.querySelector('.quantity-number');
+      if (qtySpan) qtySpan.textContent = newQuantity;
+    }
+    updateSaveButton();
+  }
+
+  function queueNameChange(id, newDbName, newFinish) {
+    const existingIndex = pendingChanges.findIndex(c => c.id === id);
+    const newDisplayName = getDisplayName(newDbName, newFinish);
+
+    if (existingIndex !== -1) {
+      pendingChanges[existingIndex].newDbName = newDbName;
+      pendingChanges[existingIndex].newFinish = newFinish;
+      pendingChanges[existingIndex].newDisplayName = newDisplayName;
+    } else {
+      pendingChanges.push({ id, newDbName, newFinish, newDisplayName });
+    }
+
+    const card = document.querySelector(`.ceramic-card[data-card-id="${id}"]`);
+    if (card) {
+      const nameSpan = card.querySelector('.card-name');
+      if (nameSpan) nameSpan.textContent = newDisplayName;
+    }
+    updateSaveButton();
+  }
+
+  function updateSaveButton() {
+    if (pendingChanges.length > 0) {
+      saveAllBtn.style.background = "linear-gradient(135deg, #ffc107 0%, #e0a800 100%)";
+      saveAllBtn.innerHTML = `<i class="fas fa-save"></i> ${pendingChanges.length} Değişikliği Kaydet`;
+    } else {
+      saveAllBtn.style.background = "linear-gradient(135deg, #28a745 0%, #1f4520 100%)";
+      saveAllBtn.innerHTML = '<i class="fas fa-save"></i> Tüm Değişiklikleri Kaydet';
+    }
+  }
+
+  async function queueDeleteCeramic(id, imageUrls) {
+    if (!confirm("Bu seramiği tamamen silmek istediğinize emin misiniz?")) return;
+
+    try {
+      for (const url of imageUrls) {
+        const fileName = url.split('/').pop();
+        await supabaseClient.storage.from('ceramic-images').remove([fileName]);
+      }
+
+      const { error } = await supabaseClient.from(TABLE_NAME).delete().eq('id', id);
+      if (error) throw error;
+
+      ceramics = ceramics.filter(c => c.id !== id);
+      renderGallery();
+
+      if (editModeActive) {
+        document.querySelectorAll('.ceramic-card').forEach(card => {
+          card.classList.add('edit-mode');
+        });
+      }
+      alert("Seramik başarıyla silindi!");
+    } catch (error) {
+      alert("Silme hatası: " + error.message);
+    }
+  }
+
+  async function updateQuantityDirect(id, newQuantity) {
+    const { error } = await supabaseClient.from(TABLE_NAME).update({ quantity: newQuantity }).eq('id', id);
+    if (error) throw error;
+  }
+
+  async function updateNameDirect(id, newDbName, newFinish) {
+    const { error } = await supabaseClient.from(TABLE_NAME).update({
+      name: newDbName,
+      finish: newFinish || null
+    }).eq('id', id);
+    if (error) throw error;
+  }
+
+  async function loadCeramics() {
+    try {
+      galleryContainer.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-pulse"></i> Veriler yükleniyor...</div>';
+      const { data, error } = await supabaseClient.from(TABLE_NAME).select('*').order('created_at', { ascending: false });
+      if (error) throw error;
+      ceramics = data || [];
+      renderGallery();
+      if (editModeActive) {
+        document.querySelectorAll('.ceramic-card').forEach(card => {
+          card.classList.add('edit-mode');
+        });
+      }
+    } catch (error) {
+      galleryContainer.innerHTML = `<div class="empty-message">❌ Bağlantı hatası!<br>${error.message}</div>`;
+    }
+  }
+
+  async function uploadImages(files, ceramicId) {
+    const uploadedUrls = [];
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const fileExt = 'jpg'; // Sıkıştırma sonrası format JPG
+      const fileName = `multiphoto_${ceramicId}_${Date.now()}_${i}.${fileExt}`;
+      const { error } = await supabaseClient.storage.from('ceramic-images').upload(fileName, file, { cacheControl: '3600', upsert: false });
+      if (error) throw error;
+      const { data } = supabaseClient.storage.from('ceramic-images').getPublicUrl(fileName);
+      uploadedUrls.push(data.publicUrl);
+    }
+    return uploadedUrls;
+  }
+
+  async function addNewCeramic(name, finish, size, quantity, imageFiles) {
+    if (!name.trim()) {
+      alert("Lütfen seramik adını girin");
+      return false;
+    }
+    if (!imageFiles || imageFiles.length === 0) {
+      alert("Lütfen en az bir fotoğraf seçin");
+      return false;
+    }
+
+    // Resimleri sıkıştır
+    const compressedFiles = await compressMultipleImages(imageFiles, 1000, 0.75);
+
+    const qty = parseInt(quantity) || 1;
+    const id = Date.now().toString();
+    const dbName = getDbName(name);
+    const finalFinish = finish && finish !== "" ? finish : null;
+
+    try {
+      const imageUrls = await uploadImages(compressedFiles, id);
+      const { error } = await supabaseClient.from(TABLE_NAME).insert([{
+        id,
+        name: dbName,
+        finish: finalFinish,
+        size,
+        quantity: qty,
+        image_urls: imageUrls
+      }]);
+      if (error) throw error;
+      await loadCeramics();
+      return true;
+    } catch (error) {
+      alert("Kayıt hatası: " + error.message);
+      return false;
+    }
+  }
+
+  function getFilteredCeramics() {
+    return ceramics.filter(c => {
+      if (currentFilter !== "all" && c.size !== currentFilter) return false;
+      if (currentSearchTerm.trim()) {
+        const displayName = getDisplayName(c.name, c.finish);
+        if (!displayName.toLowerCase().includes(currentSearchTerm.toLowerCase())) return false;
+      }
+      return true;
+    });
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+
+  async function loadAndShowImage(container, imageUrl) {
+    const img = container.querySelector('.card-img');
+    const wrapper = container.querySelector('.image-wrapper');
+    const viewBtn = container.querySelector('.view-btn');
+
+    if (loadedImages.has(imageUrl)) {
+      img.src = loadedImages.get(imageUrl);
+      viewBtn.style.display = 'none';
+      wrapper.classList.add('active');
+      return;
+    }
+
+    img.src = imageUrl;
+    img.onload = () => {
+      loadedImages.set(imageUrl, imageUrl);
+      viewBtn.style.display = 'none';
+      wrapper.classList.add('active');
+    };
+    img.onerror = () => {
+      alert('Görsel yüklenirken hata oluştu!');
+      viewBtn.style.display = 'flex';
+      wrapper.classList.remove('active');
+    };
+  }
+
+  function hideImage(container) {
+    const wrapper = container.querySelector('.image-wrapper');
+    const viewBtn = container.querySelector('.view-btn');
+    wrapper.classList.remove('active');
+    viewBtn.style.display = 'flex';
+  }
+
+  function navigateGallery(ceramicId, direction) {
+    const ceramic = ceramics.find(c => c.id === ceramicId);
+    if (!ceramic) return;
+
+    let imageUrls = ceramic.image_urls || [];
+    if (!Array.isArray(imageUrls)) {
+      try {
+        imageUrls = JSON.parse(ceramic.image_urls);
+      } catch {
+        imageUrls = [ceramic.image_urls];
+      }
+    }
+
+    const container = document.getElementById(`gallery-${ceramicId}`);
+    const counter = container.querySelector('.image-counter');
+    if (!counter) return;
+
+    let currentIndex = parseInt(counter.getAttribute('data-current') || '0');
+
+    if (direction === "prev") {
+      currentIndex = (currentIndex - 1 + imageUrls.length) % imageUrls.length;
+    } else {
+      currentIndex = (currentIndex + 1) % imageUrls.length;
+    }
+
+    counter.setAttribute('data-current', currentIndex);
+    counter.textContent = `${currentIndex + 1} / ${imageUrls.length}`;
+
+    const img = container.querySelector('.card-img');
+    const newUrl = imageUrls[currentIndex];
+    img.src = newUrl;
+    loadedImages.set(newUrl, newUrl);
+  }
+
+  function startEditingName(id, currentDisplayName) {
+    const card = document.querySelector(`.ceramic-card[data-card-id="${id}"]`);
+    const nameSpan = card.querySelector('.card-name');
+    const ceramic = ceramics.find(c => c.id === id);
+
+    let currentName = ceramic.name || "";
+    let currentFinish = ceramic.finish || "";
+
+    const editDiv = document.createElement('div');
+    editDiv.style.display = 'flex';
+    editDiv.style.flexDirection = 'column';
+    editDiv.style.gap = '8px';
+    editDiv.style.width = '100%';
+
+    const nameInput = document.createElement('input');
+    nameInput.type = 'text';
+    nameInput.value = currentName;
+    nameInput.placeholder = 'Seramik adı';
+    nameInput.style.padding = '8px 12px';
+    nameInput.style.borderRadius = '40px';
+    nameInput.style.border = '2px solid #c47a44';
+    nameInput.style.fontSize = '1rem';
+
+    const finishSelect = document.createElement('select');
+    finishSelect.innerHTML = `
+      <option value="">Bilinmiyor</option>
+      <option value="Mat" ${currentFinish === 'Mat' ? 'selected' : ''}>Mat</option>
+      <option value="Yarı Mat" ${currentFinish === 'Yarı Mat' ? 'selected' : ''}>Yarı Mat</option>
+      <option value="Parlak" ${currentFinish === 'Parlak' ? 'selected' : ''}>Parlak</option>
+    `;
+    finishSelect.style.padding = '8px 12px';
+    finishSelect.style.borderRadius = '40px';
+    finishSelect.style.border = '2px solid #c47a44';
+    finishSelect.style.fontSize = '0.9rem';
+
+    editDiv.appendChild(nameInput);
+    editDiv.appendChild(finishSelect);
+
+    nameSpan.style.display = 'none';
+    nameSpan.parentNode.insertBefore(editDiv, nameSpan);
+    nameInput.focus();
+
+    function saveEdit() {
+      const newName = nameInput.value.trim();
+      const newFinish = finishSelect.value;
+      if (newName && (newName !== currentName || newFinish !== currentFinish)) {
+        const newDbName = getDbName(newName);
+        queueNameChange(id, newDbName, newFinish);
+      }
+      editDiv.remove();
+      nameSpan.style.display = 'inline-block';
+    }
+
+    nameInput.addEventListener('blur', saveEdit);
+    finishSelect.addEventListener('blur', saveEdit);
+    nameInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        saveEdit();
+      }
+    });
+  }
+
+  function renderGallery() {
+    const filtered = getFilteredCeramics();
+    if (filtered.length === 0) {
+      galleryContainer.innerHTML = `<div class="empty-message">🧱 Henüz seramik yok. Yeni eklemek için butonu kullanın.</div>`;
+      return;
+    }
+
+    galleryContainer.innerHTML = filtered.map(ceramic => {
+      const pending = pendingChanges.find(c => c.id === ceramic.id);
+
+      let currentDbName = pending?.newDbName ?? ceramic.name;
+      let currentFinish = pending?.newFinish ?? ceramic.finish;
+      let currentQty = pending?.newQuantity ?? ceramic.quantity;
+      let displayName = pending?.newDisplayName ?? getDisplayName(currentDbName, currentFinish);
+
+      let imageUrls = ceramic.image_urls || [];
+      if (!Array.isArray(imageUrls)) {
+        try {
+          imageUrls = JSON.parse(ceramic.image_urls);
+          if (!Array.isArray(imageUrls)) imageUrls = [ceramic.image_urls];
+        } catch {
+          imageUrls = [ceramic.image_urls];
+        }
+      }
+
+      const galleryId = `gallery-${ceramic.id}`;
+      const firstImage = imageUrls[0] || '';
+
+      return `
+      <div class="ceramic-card" data-card-id="${ceramic.id}">
+        <div class="edit-badge"><i class="fas fa-edit"></i> Düzenleme</div>
+        <div class="size-badge"><i class="fas fa-arrows-alt"></i> ${ceramic.size}</div>
+        <div class="card-img-container" id="${galleryId}">
+          <div class="view-btn">
+            <i class="fas fa-image"></i>
+            <span>Resmi Görüntüle</span>
+          </div>
+          <div class="image-wrapper">
+            <button class="hide-btn"><i class="fas fa-times"></i></button>
+            <img class="card-img" alt="${escapeHtml(displayName)}">
+            ${imageUrls.length > 1 ? `
+              <button class="gallery-nav prev" data-id="${ceramic.id}" data-dir="prev"><i class="fas fa-chevron-left"></i></button>
+              <button class="gallery-nav next" data-id="${ceramic.id}" data-dir="next"><i class="fas fa-chevron-right"></i></button>
+              <div class="image-counter" data-current="0">1 / ${imageUrls.length}</div>
+            ` : ''}
+          </div>
+        </div>
+        <div class="card-info">
+          <div class="card-name" data-id="${ceramic.id}" data-name="${escapeHtml(currentDbName)}" data-finish="${currentFinish || ''}">${escapeHtml(displayName)}</div>
+          <div class="quantity-control">
+            <button class="qty-btn minus" data-id="${ceramic.id}"><i class="fas fa-minus"></i></button>
+            <span class="quantity-number">${currentQty}</span>
+            <button class="qty-btn plus" data-id="${ceramic.id}"><i class="fas fa-plus"></i></button>
+          </div>
+          <div class="delete-icon" data-id="${ceramic.id}" data-urls='${JSON.stringify(imageUrls)}'>
+            <i class="fas fa-trash-alt"></i> Sil
+          </div>
+        </div>
+      </div>
+    `}).join("");
+
+    document.querySelectorAll(".view-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const container = btn.closest('.card-img-container');
+        const ceramicCard = container.closest('.ceramic-card');
+        const ceramicId = ceramicCard.getAttribute('data-card-id');
+        const ceramic = ceramics.find(c => c.id === ceramicId);
+
+        let imageUrls = ceramic.image_urls || [];
+        if (!Array.isArray(imageUrls)) {
+          try {
+            imageUrls = JSON.parse(ceramic.image_urls);
+          } catch {
+            imageUrls = [ceramic.image_urls];
+          }
+        }
+
+        const firstImage = imageUrls[0];
+        if (firstImage) {
+          loadAndShowImage(container, firstImage);
+        } else {
+          alert('Bu seramiğe ait görsel bulunamadı!');
+        }
+      });
+    });
+
+    document.querySelectorAll(".hide-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const container = btn.closest('.card-img-container');
+        hideImage(container);
+      });
+    });
+
+    document.querySelectorAll(".gallery-nav").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute("data-id");
+        const dir = btn.getAttribute("data-dir");
+        navigateGallery(id, dir);
+      });
+    });
+
+    document.querySelectorAll(".card-name").forEach(nameEl => {
+      nameEl.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!editModeActive) {
+          alert("⚠️ Önce 'Düzenleme Modunu Aç' butonuna tıklayıp şifre girin!");
+          return;
+        }
+        const id = nameEl.getAttribute("data-id");
+        startEditingName(id, nameEl.textContent);
+      });
+    });
+
+    document.querySelectorAll(".qty-btn.minus").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!editModeActive) {
+          alert("⚠️ Önce 'Düzenleme Modunu Aç' butonuna tıklayıp şifre girin!");
+          return;
+        }
+        const id = btn.getAttribute("data-id");
+        const ceramic = ceramics.find(c => c.id === id);
+        const currentQty = pendingChanges.find(c => c.id === id)?.newQuantity ?? ceramic?.quantity ?? 0;
+        if (currentQty > 0) {
+          queueQuantityChange(id, currentQty - 1);
+        }
+      });
+    });
+
+    document.querySelectorAll(".qty-btn.plus").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!editModeActive) {
+          alert("⚠️ Önce 'Düzenleme Modunu Aç' butonuna tıklayıp şifre girin!");
+          return;
+        }
+        const id = btn.getAttribute("data-id");
+        const ceramic = ceramics.find(c => c.id === id);
+        const currentQty = pendingChanges.find(c => c.id === id)?.newQuantity ?? ceramic?.quantity ?? 0;
+        queueQuantityChange(id, currentQty + 1);
+      });
+    });
+
+    document.querySelectorAll(".delete-icon").forEach(el => {
+      el.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        if (!editModeActive) {
+          alert("⚠️ Önce 'Düzenleme Modunu Aç' butonuna tıklayıp şifre girin!");
+          return;
+        }
+        const id = el.getAttribute("data-id");
+        const urls = JSON.parse(el.getAttribute("data-urls"));
+        await queueDeleteCeramic(id, urls);
+      });
+    });
+  }
+
+  editModeBtn.onclick = () => {
+    if (editModeActive) {
+      if (pendingChanges.length > 0) {
+        if (confirm("Kaydedilmemiş değişiklikler var. Düzenleme modundan çıkmak istediğinize emin misiniz?")) {
+          disableEditMode();
+          pendingChanges = [];
+          renderGallery();
+        }
+      } else {
+        disableEditMode();
+      }
+    } else {
+      enableEditMode();
+    }
+  };
+
+  saveAllBtn.onclick = () => {
+    saveAllChanges();
+  };
+
+  openModalBtn.onclick = () => {
+    showPasswordModal("add");
+  };
+
+  closeModalBtn.onclick = () => {
+    modal.style.display = "none";
+  };
+
+  closePasswordModalBtn.onclick = () => {
+    passwordModal.style.display = "none";
+    pendingAction = null;
+  };
+
+  verifyPasswordBtn.onclick = () => {
+    verifyPasswordAndExecute();
+  };
+
+  passwordInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") {
+      verifyPasswordAndExecute();
+    }
+  });
+
+  uploadFileBtn.onclick = () => fileInput.click();
+
+  fileInput.onchange = async (e) => {
+    if (e.target.files && e.target.files.length > 0) {
+      const rawFiles = Array.from(e.target.files);
+      // Önizleme için raw dosyaları göster (sıkıştırma öncesi)
+      currentImageFiles = rawFiles;
+      updateImagePreview();
+
+      // Sıkıştırma yapılacağını göster
+      compressIndicator.classList.add('show');
+      compressIndicator.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Sıkıştırma hazırlığı...';
+      setTimeout(() => {
+        compressIndicator.classList.remove('show');
+      }, 1500);
+    }
+  };
+
+  saveBtn.onclick = async () => {
+    if (!currentImageFiles.length) {
+      alert("Lütfen en az bir fotoğraf seçin");
+      return;
+    }
+
+    // Kaydet butonunu devre dışı bırak
+    saveBtn.disabled = true;
+    saveBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Sıkıştırılıyor ve Kaydediliyor...';
+
+    try {
+      const success = await addNewCeramic(
+              ceramicNameInput.value,
+              ceramicFinishSelect.value,
+              ceramicSizeSelect.value,
+              ceramicQuantityInput.value,
+              currentImageFiles
+      );
+      if (success) {
+        modal.style.display = "none";
+        currentImageFiles = [];
+        updateImagePreview();
+      }
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.innerHTML = '<i class="fas fa-save"></i> Kaydet';
+    }
+  };
+
+  document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.getAttribute("data-size");
+      renderGallery();
+      if (editModeActive) {
+        document.querySelectorAll('.ceramic-card').forEach(card => {
+          card.classList.add('edit-mode');
+        });
+      }
+    });
+  });
+
+  searchInput.addEventListener("input", (e) => {
+    currentSearchTerm = e.target.value;
+    renderGallery();
+    if (editModeActive) {
+      document.querySelectorAll('.ceramic-card').forEach(card => {
+        card.classList.add('edit-mode');
+      });
+    }
+  });
+
+  window.onclick = (e) => {
+    if (e.target === modal) {
+      modal.style.display = "none";
+    }
+    if (e.target === passwordModal) {
+      passwordModal.style.display = "none";
+      pendingAction = null;
+    }
+  };
+
+  loadCeramics();
+
+  supabaseClient.channel('ceramics-multiphoto-changes')
+          .on('postgres_changes', { event: '*', schema: 'public', table: TABLE_NAME }, () => loadCeramics())
+          .subscribe();
+</script>
+</body>
+</html>
